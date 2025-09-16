@@ -30,6 +30,11 @@ export function applyPosterizeToImage(canvas, image, levels = 5.0, edgeMix = 0.1
   float luma(vec3 c){ return dot(c, vec3(0.299, 0.587, 0.114)); }
   vec3 posterize(vec3 c, float lv){ return floor(c*lv)/lv; }
 
+  // noise/fbm for fog integration
+  float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453;}
+  float n(vec2 p){vec2 i=floor(p),f=fract(p);float a=h(i),b=h(i+vec2(1,0)),c=h(i+vec2(0,1)),d=h(i+vec2(1,1));vec2 u=f*f*(3.0-2.0*f);return mix(mix(a,b,u.x),mix(c,d,u.x),u.y);}
+  float fbm(vec2 p){float v=0.0,a=0.5;for(int i=0;i<5;i++){v+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=0.55;}return v;}
+
   void main(){
     vec3 col0 = texture2D(uTex0, vUV).rgb;
     vec3 col = pow(col0, vec3(1.0/2.2));
