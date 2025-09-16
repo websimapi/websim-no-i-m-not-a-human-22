@@ -69,11 +69,17 @@ export function applyPosterizeToImage(canvas, image, levels = 5.0, edgeMix = 0.1
     vec2 uvN = gl_FragCoord.xy / uRes;
     vec2 q = uvN*2.0 - 1.0; q.x *= uRes.x/uRes.y;
     float tm = uTime*0.05;
-    float base = fbm(q*1.2 + vec2(tm*0.9, -tm*0.7));
-    float flow = fbm(q*2.4 + vec2(-tm*1.3, tm*1.1));
-    float detail = fbm(q*4.5 + vec2(tm*0.8, tm*0.6));
+    // polar swirl + radial wobble for "moving around" sky
+    float ang = atan(q.y, q.x);
+    float rad = length(q);
+    ang += 0.35 * sin(uTime*0.6 + rad*3.2);
+    rad += 0.06 * sin(uTime*0.8 + ang*4.0);
+    vec2 qp = vec2(cos(ang), sin(ang)) * rad;
+    float base = fbm(qp*1.2 + vec2(tm*0.9, -tm*0.7));
+    float flow = fbm(qp*2.4 + vec2(-tm*1.3, tm*1.1));
+    float detail = fbm(qp*4.5 + vec2(tm*0.8, tm*0.6));
     float fog = smoothstep(0.25, 0.85, base*0.6 + flow*0.35 + detail*0.2);
-    float vign = smoothstep(1.2, 0.2, length(q)*0.9);
+    float vign = smoothstep(1.2, 0.2, length(qp)*0.9);
     float fogA = fog * vign * uFogOpacity * cloudMask;
     vec3 fogCol = vec3(0.8);
 
